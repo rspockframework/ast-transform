@@ -14,22 +14,23 @@ Gem::Specification.new do |spec|
   spec.description   = spec.summary
   spec.homepage      = "https://github.com/rspockframework/ast-transform"
   spec.license       = "MIT"
-  spec.files         = %x(git ls-files -z).split("\x0").reject do |f|
-    f.match(%r{^(test|spec|features)/})
-  end
+  # dev:files
+  rules = [["lib", true], ["lib/**/*", true], ["LICENSE.txt", true], ["LICENSE.txt/**/*", true], ["README.md", true], ["README.md/**/*", true], ["CHANGELOG.md", true], ["CHANGELOG.md/**/*", true]]
+  spec.files = Dir.glob("**/*", File::FNM_DOTMATCH, base: __dir__).select do |path|
+    File.file?(File.join(__dir__, path)) &&
+      rules.reduce(false) { |kept, (glob, keep)| File.fnmatch?(glob, path, File::FNM_PATHNAME | File::FNM_DOTMATCH) ? keep : kept }
+  end.sort
+  # dev:end
   spec.bindir        = "exe"
   spec.executables   = spec.files.grep(%r{^exe/}) { |f| File.basename(f) }
   spec.require_paths = ["lib"]
   spec.required_ruby_version = '>= 3.3'
 
-  # Development dependencies live in the Gemfile (Gemspec/DevelopmentDependencies).
-
-  # Runtime dependencies
-  # parser provides the runtime AST vocabulary (Parser::AST::Node/Processor,
-  # Source::Buffer/Map); parsing itself goes through prism's translation layer.
-  spec.add_runtime_dependency "parser", ">= 3.3"
-  spec.add_runtime_dependency "prism", ">= 1.5"
-  # unparser >= 0.8: static_local_variables: (0.7 interface) + the prism-based
-  # round-trip verification parser required for Ruby >= 3.4 syntax.
-  spec.add_runtime_dependency "unparser", ">= 0.8"
+  # Runtime dependencies: the `runtime` group of dependencies.rb, rendered
+  # by `dev deps update`; the development ones are its other groups.
+  # dev:dependencies
+  spec.add_dependency "parser", ">= 3.3"
+  spec.add_dependency "prism", ">= 1.5"
+  spec.add_dependency "unparser", ">= 0.8"
+  # dev:end
 end
