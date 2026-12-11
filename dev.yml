@@ -8,7 +8,9 @@ name: ast_transform
 targets:
   ast-transform:
     desc: The ast_transform gem (lib, LICENSE, README, CHANGELOG)
-    deps: [runtime]
+    # `project` beside `runtime`: the gems install under the project's Ruby
+    # pin, and a target consuming bundler rows must reach that pin.
+    deps: [runtime, project]
     packager:
       rubygem:
         name: ast_transform
