@@ -38,6 +38,34 @@ module ASTTransform
       assert_equal source_path, iseq.path
     end
 
+    test "write_pathname keeps a project file's copy under tmp/ast_transform at its relative path" do
+      pathname = ASTTransform::InstructionSequence.write_pathname(File.expand_path("lib/ast_transform.rb"))
+
+      assert_equal File.expand_path("tmp/ast_transform/lib/ast_transform.rb"), pathname.to_s
+    end
+
+    test "write_pathname keeps a file outside the project under tmp/ast_transform/_external, never above tmp" do
+      pathname = ASTTransform::InstructionSequence.write_pathname("/tmp/elsewhere/fixture.rb")
+
+      assert_equal File.expand_path("tmp/ast_transform/_external/tmp/elsewhere/fixture.rb"), pathname.to_s
+    end
+
+    test "load_iseq on a file outside the project writes nothing outside tmp/ast_transform" do
+      tmpfile = Tempfile.new(["outside", ".rb"])
+      tmpfile.write("x = 1\n# transform!\n")
+      tmpfile.close
+      escaped = Pathname.new(File.expand_path("tmp/ast_transform")).join(
+        Pathname.new(tmpfile.path).relative_path_from(Pathname.new(File.expand_path(""))),
+      )
+
+      @loader.load_iseq(tmpfile.path)
+
+      refute escaped.exist?, "the rewritten copy was written at #{escaped}, outside tmp/ast_transform"
+      assert File.exist?(File.expand_path("tmp/ast_transform/_external#{tmpfile.path}"))
+    ensure
+      tmpfile&.unlink
+    end
+
     test "load_iseq skips non-ASCII files without transform!" do
       tmpfile = Tempfile.new(["non_ascii", ".rb"])
       tmpfile.write("# café résumé\nx = 1\n")
