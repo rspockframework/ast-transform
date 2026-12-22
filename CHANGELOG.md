@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Fixed
+- The rewritten copy of a transformed file outside the project stays under `tmp/ast_transform/`: it is kept at `tmp/ast_transform/_external/<absolute path>` instead of at a `../`-relative path that walked out of `tmp/` (a `Tempfile` under `/tmp` was written to `<project>/../../tmp/…`). (#30)
 
 ## [3.2.0] - 2026-11-08
 ### Fixed
